@@ -189,9 +189,9 @@ window.addEventListener('pointermove',event=>{
 const donationPop=document.querySelector('#donation-pop');
 const donationClose=donationPop.querySelector('.donation-close');
 try{
-  donationPop.hidden=sessionStorage.getItem('margem-donation-dismissed')==='yes';
+  donationPop.hidden=sessionStorage.getItem('margem-donation-dismissed-v2')==='yes';
 }catch{}
 donationClose.addEventListener('click',()=>{
   donationPop.hidden=true;
-  try{sessionStorage.setItem('margem-donation-dismissed','yes')}catch{}
+  try{sessionStorage.setItem('margem-donation-dismissed-v2','yes')}catch{}
 });
