@@ -9,14 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>const p=new URLSearchParams(location.search).get('pagina')||'home';document.documentElement.dataset.page=['home','autores','acervo','correntes','socialismo-cristao','historia','mapa-politico','rotina'].includes(p)?p:'home';</script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#inicio" aria-label="Margem, início"><span class="brand-mark">M</span><span>MARGEM<small>BIBLIOTECA LIVRE</small></span></a>
-    <nav aria-label="Navegação principal"><a href="#autores">Autores</a><a href="#acervo">Acervo</a><a href="#correntes">Correntes</a><a href="#socialismo-cristao">Social cristão</a><a href="#historia">História</a><a href="#mapa-politico">12 eixos</a><a href="#rotina">Rotina</a></nav>
-    <a class="top-cta" href="#acervo">Explorar acervo <span>↗</span></a>
+    <a class="brand" href="?pagina=home" aria-label="Margem, início"><span class="brand-mark">M</span><span>MARGEM<small>BIBLIOTECA LIVRE</small></span></a>
+    <nav aria-label="Navegação principal"><a href="?pagina=autores">Autores</a><a href="?pagina=acervo">Acervo</a><a href="?pagina=correntes">Correntes</a><a href="?pagina=socialismo-cristao">Social cristão</a><a href="?pagina=historia">História</a><a href="?pagina=mapa-politico">12 eixos</a><a href="?pagina=rotina">Rotina</a></nav>
+    <a class="top-cta" href="?pagina=acervo">Explorar acervo <span>↗</span></a>
   </header>
 
   <main>
@@ -25,7 +26,7 @@
       <div class="hero-copy"><p class="eyebrow light"><span></span> IDEIAS EM DISPUTA · LEITURA ABERTA</p>
         <h1>O pensamento<br>também é <i>nosso.</i></h1>
         <p class="hero-intro">Marx, Engels, Che, Mises e outras vozes. Explore tradições políticas, críticas e revoluções em textos e guias para ler com contexto.</p>
-        <a class="pill-button" href="#acervo">Entrar na biblioteca <span>↘</span></a>
+        <a class="pill-button" href="?pagina=acervo">Entrar na biblioteca <span>↘</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="hero-emblem-orbit"></div><div class="hero-emblem-orbit orbit-inner"></div>
@@ -34,6 +35,19 @@
         <div class="hero-ribbon">CONHECER · COMPARAR · DEBATER</div>
       </div>
       <div class="hero-index">01 <span>—</span> 1848 / AGORA</div>
+    </section>
+
+    <section class="home-hub section-wrap" aria-labelledby="hub-title">
+      <div class="section-heading"><div><p class="eyebrow"><span></span> EXPLORE A MARGEM</p><h2 id="hub-title">Escolha seu <i>caminho.</i></h2></div><p class="section-aside">Cada tema tem seu próprio espaço.<br>Entre direto no que quer explorar.</p></div>
+      <div class="hub-grid">
+        <a class="hub-card hub-featured" href="?pagina=acervo"><span>01 / LEITURAS</span><b>Biblioteca</b><small>Livros, autores e downloads gratuitos.</small><i>↗</i></a>
+        <a class="hub-card" href="?pagina=autores"><span>02 / PESSOAS</span><b>Autores</b><small>Marx, Engels, Lênin, Mao e mais.</small><i>↗</i></a>
+        <a class="hub-card" href="?pagina=correntes"><span>03 / IDEIAS</span><b>Correntes</b><small>Introduções ao pensamento marxista.</small><i>↗</i></a>
+        <a class="hub-card" href="?pagina=socialismo-cristao"><span>04 / OUTRA TRADIÇÃO</span><b>Socialismo cristão</b><small>Fé, trabalho e justiça social.</small><i>↗</i></a>
+        <a class="hub-card" href="?pagina=historia"><span>05 / CONTEXTO</span><b>História</b><small>Revoluções, conflitos e rupturas.</small><i>↗</i></a>
+        <a class="hub-card" href="?pagina=mapa-politico"><span>06 / TESTE EXTERNO</span><b>12Axes</b><small>Explore um mapa político em doze eixos.</small><i>↗</i></a>
+        <a class="hub-card" href="?pagina=rotina"><span>07 / HÁBITO DE LEITURA</span><b>Rotina</b><small>Monte um plano de leitura no seu ritmo.</small><i>↗</i></a>
+      </div>
     </section>
 
     <section class="authors section-wrap" id="autores">
@@ -82,7 +96,7 @@
     <section class="quote-band" id="sobre"><span class="quote-mark">“</span><blockquote>As ideias da classe dominante são, em cada época,<br>as ideias dominantes.</blockquote><p>MARX & ENGELS · A IDEOLOGIA ALEMÃ</p></section>
     <section class="about section-wrap"><p class="eyebrow"><span></span> SOBRE A MARGEM</p><div><h2>Conhecimento livre.<br><i>Leitura de todos.</i></h2><p>A Margem reúne textos marxistas, socialistas, cristãos e críticos do comunismo, além de guias didáticos de história. Um acervo para comparar argumentos, conhecer contextos e ler no seu ritmo.</p></div><a href="#acervo" class="text-link">Voltar à estante <span>↗</span></a></section>
   </main>
-  <footer><a class="brand footer-brand" href="#inicio"><span class="brand-mark">M</span><span>MARGEM<small>BIBLIOTECA LIVRE</small></span></a><span>UMA ESTANTE ABERTA PARA IDEIAS EM DISPUTA.</span><a href="#inicio">VOLTAR AO TOPO ↑</a></footer>
+  <footer><a class="brand footer-brand" href="?pagina=home"><span class="brand-mark">M</span><span>MARGEM<small>BIBLIOTECA LIVRE</small></span></a><span>UMA ESTANTE ABERTA PARA IDEIAS EM DISPUTA.</span><a href="?pagina=home">INÍCIO ↑</a></footer>
   <dialog id="reader" class="reader"><button class="reader-close" aria-label="Fechar leitura">×</button><p class="eyebrow"><span></span> LEITURA ONLINE</p><h2 id="reader-title"></h2><p id="reader-author" class="reader-author"></p><div id="reader-body"></div><a id="reader-link" class="text-link" target="_blank" rel="noreferrer">Abrir texto completo no acervo ↗</a></dialog>
   <aside class="donation-pop" id="donation-pop" role="status" aria-label="Contribuição para o projeto Margem">
     <button class="donation-close" type="button" aria-label="Fechar aviso">×</button>

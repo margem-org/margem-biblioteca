@@ -39,7 +39,9 @@ const bookCovers={
   'Rerum novarum: sobre a condição dos operários':4861871
 };
 const grid = document.querySelector('#book-grid');
-let activeFilter = 'todos';
+let activeFilter = new URLSearchParams(location.search).get('autor')||'todos';
+document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',button.dataset.filter===activeFilter));
+document.querySelectorAll('.author-card').forEach(card=>{const selected=card.dataset.author===activeFilter;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected))});
 const escapeHtml = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const formatAction = (url, label, title) => url ? `<a href="${url}" target="_blank" rel="noreferrer" aria-label="Abrir ${label} para ${escapeHtml(title)}">↓ ${label}</a>` : `<span class="format-unavailable" title="Este formato não foi localizado para esta edição">${label} indisponível</span>`;
 function render(){
@@ -56,7 +58,7 @@ function openReader(book){
   document.querySelector('#reader').showModal();
 }
 document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{activeFilter=btn.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.author-card').forEach(x=>{const selected=x.dataset.author===activeFilter; x.classList.toggle('selected',selected);x.setAttribute('aria-pressed',String(selected))});render()}));
-document.querySelectorAll('.author-card').forEach(card=>card.addEventListener('click',()=>{const f=card.dataset.author;activeFilter=f;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.filter===f));document.querySelectorAll('.author-card').forEach(x=>{x.classList.toggle('selected',x===card);x.setAttribute('aria-pressed',String(x===card))});render();document.querySelector('#acervo').scrollIntoView({behavior:'smooth'})}));
+document.querySelectorAll('.author-card').forEach(card=>card.addEventListener('click',()=>{const f=card.dataset.author;window.location.href=`?pagina=acervo&autor=${encodeURIComponent(f)}`}));
 document.querySelector('#search').addEventListener('input',render);
 document.querySelector('.reader-close').addEventListener('click',()=>document.querySelector('#reader').close());
 document.querySelector('#reader').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
