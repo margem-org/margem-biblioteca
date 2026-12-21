@@ -90,6 +90,9 @@ document.querySelector('#reader').addEventListener('click',e=>{if(e.target===e.c
 renderLibraryFilters();render();
 
 const routineStoreKey = 'margemRoutine';
+let accountClient = null;
+let accountUser = null;
+let accountMode = 'login';
 const quizQuestions = [
   {question:'Quando o materialismo histórico explica uma mudança social, o que ele observa primeiro?',options:['As ideias de uma pessoa influente, isoladas da sociedade.','As condições de produção e as relações entre grupos sociais.','A natureza humana como algo igual em todas as épocas.','A vontade individual como motor único da história.'],correct:1},
   {question:'Na análise marxista, o que significa luta de classes?',options:['Conflito entre pessoas que têm gostos culturais distintos.','Qualquer competição individual por prestígio.','Disputa entre grupos com posições e interesses diferentes nas relações de produção.','Uma guerra que acontece apenas entre países.'],correct:2},
@@ -118,6 +121,7 @@ function readRoutine(){
 }
 function saveRoutine(data){
   try{localStorage.setItem(routineStoreKey,JSON.stringify(data))}catch{}
+  if(accountClient&&accountUser)saveRoutineToCloud(data);
 }
 function renderQuiz(step=0){
   const item=quizQuestions[step];
@@ -161,6 +165,52 @@ function renderRoutine(){
   });
 }
 renderRoutine();
+
+const accountStatus=document.querySelector('#account-status');
+const accountForm=document.querySelector('#account-form');
+const accountSwitch=document.querySelector('#account-switch');
+const accountLogout=document.querySelector('#account-logout');
+function setAccountStatus(message,isError=false){accountStatus.textContent=message;accountStatus.classList.toggle('error',isError)}
+function updateAccountUI(){
+  const loggedIn=Boolean(accountUser);document.querySelector('#account-title').textContent=loggedIn?'Sua conta':'Entrar';
+  document.querySelector('.account-copy').textContent=loggedIn?`Conectado como ${accountUser.email}. Sua rotina está vinculada a esta conta.`:'Use seu e-mail para acessar ou criar uma conta e guardar o progresso da rotina.';
+  accountForm.hidden=loggedIn;accountSwitch.hidden=loggedIn;accountLogout.hidden=!loggedIn;
+  if(loggedIn)setAccountStatus('Rotina sincronizada nesta conta.');
+}
+async function saveRoutineToCloud(data){
+  if(!accountClient||!accountUser)return;
+  const {error}=await accountClient.from('routine_state').upsert({user_id:accountUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error)setAccountStatus('Não foi possível sincronizar a rotina. Confira a configuração do banco.',true);
+}
+async function syncRoutineFromCloud(){
+  if(!accountClient||!accountUser)return;
+  setAccountStatus('Sincronizando sua rotina…');
+  const {data,error}=await accountClient.from('routine_state').select('data').eq('user_id',accountUser.id).maybeSingle();
+  if(error){setAccountStatus('A conta entrou, mas a tabela routine_state ainda não está pronta.',true);return}
+  if(data?.data){try{localStorage.setItem(routineStoreKey,JSON.stringify(data.data))}catch{};renderRoutine()}
+  else{const local=readRoutine();if(local)await saveRoutineToCloud(local)}
+  setAccountStatus('Rotina sincronizada nesta conta.');
+}
+function configureAccount(){
+  const config=window.MARGEM_SUPABASE||{};
+  if(!config.url||!config.anonKey||!window.supabase?.createClient){setAccountStatus('A tela está pronta. Falta configurar URL e chave pública do projeto Supabase.',true);accountForm.querySelector('button').disabled=true;return}
+  accountClient=window.supabase.createClient(config.url,config.anonKey);
+  accountClient.auth.onAuthStateChange((_event,session)=>{accountUser=session?.user||null;updateAccountUI();if(accountUser)window.setTimeout(syncRoutineFromCloud,0)});
+  accountClient.auth.getSession().then(({data})=>{accountUser=data.session?.user||null;updateAccountUI();if(accountUser)syncRoutineFromCloud()});
+}
+accountSwitch.addEventListener('click',()=>{accountMode=accountMode==='login'?'signup':'login';document.querySelector('#account-title').textContent=accountMode==='signup'?'Criar conta':'Entrar';accountForm.querySelector('button').textContent=accountMode==='signup'?'Criar conta ↗':'Entrar ↗';accountSwitch.textContent=accountMode==='signup'?'Já tem conta? Entrar':'Ainda não tem conta? Criar conta';document.querySelector('#account-password').autocomplete=accountMode==='signup'?'new-password':'current-password';setAccountStatus('')});
+accountForm.addEventListener('submit',async event=>{
+  event.preventDefault();if(!accountClient)return;
+  const email=document.querySelector('#account-email').value.trim(),password=document.querySelector('#account-password').value;
+  const submit=accountForm.querySelector('button');submit.disabled=true;setAccountStatus(accountMode==='signup'?'Criando conta…':'Entrando…');
+  const result=accountMode==='signup'?await accountClient.auth.signUp({email,password}):await accountClient.auth.signInWithPassword({email,password});
+  submit.disabled=false;
+  if(result.error){setAccountStatus(result.error.message==='Invalid login credentials'?'E-mail ou senha incorretos.':result.error.message,true);return}
+  if(accountMode==='signup'&&!result.data.session){setAccountStatus('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre.');return}
+  accountUser=result.data.user;updateAccountUI();await syncRoutineFromCloud();
+});
+accountLogout.addEventListener('click',async()=>{if(accountClient)await accountClient.auth.signOut();accountUser=null;updateAccountUI();setAccountStatus('Você saiu da conta.')});
+configureAccount();
 
 
 const currents = {

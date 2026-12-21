@@ -9,9 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <script>const p=new URLSearchParams(location.search).get('pagina')||'home';document.documentElement.dataset.page=['home','autores','acervo','correntes','socialismo-cristao','historia','mapa-politico','rotina'].includes(p)?p:'home';</script>
+  <script>const p=new URLSearchParams(location.search).get('pagina')||'home';document.documentElement.dataset.page=['home','autores','acervo','correntes','socialismo-cristao','historia','mapa-politico','rotina','conta'].includes(p)?p:'home';</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth-config.js?v=account-v1-20261221"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=dark-library-100-v2-20261221" />
+  <link rel="stylesheet" href="style.css?v=account-v1-20261221" />
   <style>
     .home-hub .hub-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .home-hub .hub-card{min-height:175px;position:relative;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;padding:20px 22px;background:#e8dfce;border:1px solid #d0c0a7;color:#261a1c;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
@@ -28,7 +30,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="?pagina=home" aria-label="Margem, início"><span class="brand-mark">M</span><span>MARGEM<small>BIBLIOTECA LIVRE</small></span></a>
-    <nav aria-label="Navegação principal"><a href="?pagina=autores">Autores</a><a href="?pagina=acervo">Livros</a><a href="?pagina=correntes">Correntes</a><a href="?pagina=socialismo-cristao">Social cristão</a><a href="?pagina=historia">História</a><a href="?pagina=mapa-politico">12 eixos</a><a href="?pagina=rotina">Rotina</a></nav>
+    <nav aria-label="Navegação principal"><a href="?pagina=autores">Autores</a><a href="?pagina=acervo">Livros</a><a href="?pagina=correntes">Correntes</a><a href="?pagina=socialismo-cristao">Social cristão</a><a href="?pagina=historia">História</a><a href="?pagina=mapa-politico">12 eixos</a><a href="?pagina=rotina">Rotina</a><a href="?pagina=conta">Entrar</a></nav>
     <a class="top-cta" href="?pagina=acervo">Explorar livros <span>↗</span></a>
   </header>
 
@@ -109,6 +111,10 @@
       <div class="section-heading"><div><p class="eyebrow"><span></span> UM PASSO DE CADA VEZ</p><h2>Crie sua <i>rotina.</i></h2></div><p class="section-aside">Responda ao quiz e receba um ponto de partida<br>no seu ritmo, sem pressão.</p></div>
       <div id="routine-app" class="routine-panel"></div>
     </div></section>
+    <section class="account-page section-wrap" id="conta">
+      <div class="section-heading"><div><p class="eyebrow"><span></span> SUA ÁREA DE LEITURA</p><h2>Entre na sua <i>conta.</i></h2></div><p class="section-aside">Salve sua rotina e seu progresso<br>para continuar em outro aparelho.</p></div>
+      <div class="account-card" id="account-card"><span class="routine-kicker">MARGEM · CONTA</span><h3 id="account-title">Entrar</h3><p class="account-copy">Use seu e-mail para acessar ou criar uma conta e guardar o progresso da rotina.</p><form id="account-form"><label>E-mail<input id="account-email" type="email" autocomplete="email" required></label><label>Senha<input id="account-password" type="password" autocomplete="current-password" minlength="8" required></label><button class="account-submit" type="submit">Entrar ↗</button></form><button class="account-switch" id="account-switch" type="button">Ainda não tem conta? Criar conta</button><p class="account-status" id="account-status" role="status"></p><button class="account-logout" id="account-logout" type="button" hidden>Sair da conta</button></div>
+    </section>
     <section class="quote-band" id="sobre"><span class="quote-mark">“</span><blockquote>As ideias da classe dominante são, em cada época,<br>as ideias dominantes.</blockquote><p>MARX & ENGELS · A IDEOLOGIA ALEMÃ</p></section>
     <section class="about section-wrap"><p class="eyebrow"><span></span> SOBRE A MARGEM</p><div><h2>Conhecimento livre.<br><i>Leitura de todos.</i></h2><p>A Margem reúne textos marxistas, socialistas, cristãos e críticos do comunismo, além de guias didáticos de história. Um acervo para comparar argumentos, conhecer contextos e ler no seu ritmo.</p></div><a href="#acervo" class="text-link">Voltar à estante <span>↗</span></a></section>
   </main>
@@ -122,12 +128,12 @@
   </aside>
   <aside class="lenin-corner" aria-label="Estátua de Lenin fixa no canto da tela"><span>В. И. ЛЕНИН</span><model-viewer id="lenin-model" class="lenin-model" src="assets/lenin.glb" alt="Estátua 3D de Lenin" loading="eager" camera-orbit="90deg 75deg 120%" shadow-intensity="0.7" exposure="0.78" environment-intensity="0.55" interaction-prompt="none"></model-viewer><small>1917 · EM MOVIMENTO</small></aside>
   <script>
-    const pageSections={home:['.hero','.home-hub'],autores:['.authors'],acervo:['.library'],correntes:['.currents'],'socialismo-cristao':['.christian'],historia:['.history'],'mapa-politico':['.political-map'],rotina:['.routine']};
+    const pageSections={home:['.hero','.home-hub'],autores:['.authors'],acervo:['.library'],correntes:['.currents'],'socialismo-cristao':['.christian'],historia:['.history'],'mapa-politico':['.political-map'],rotina:['.routine'],conta:['.account-page']};
     const visibleSections=pageSections[document.documentElement.dataset.page]||pageSections.home;
     document.querySelectorAll('main>section').forEach(section=>{section.style.display=visibleSections.some(selector=>section.matches(selector))?'':'none'});
   </script>
   <script src="extra-books.js?v=dark-library-100-v2-20261221"></script>
   <script src="book-covers.js?v=dark-library-100-v2-20261221"></script>
-  <script src="script.js?v=dark-library-100-v2-20261221"></script>
+  <script src="script.js?v=account-v1-20261221"></script>
 </body>
 </html>
