@@ -90,6 +90,7 @@ document.querySelector('#reader').addEventListener('click',e=>{if(e.target===e.c
 renderLibraryFilters();render();
 
 const routineStoreKey = 'margemRoutine';
+const deviceEntryKey = 'margem-device-entry-v1';
 let accountClient = null;
 let accountUser = null;
 let accountMode = 'login';
@@ -169,10 +170,12 @@ renderRoutine();
 const accountStatus=document.querySelector('#account-status');
 const accountForm=document.querySelector('#account-form');
 const accountSwitch=document.querySelector('#account-switch');
+const accountGuest=document.querySelector('#account-guest');
 const accountLogout=document.querySelector('#account-logout');
 function setAccountStatus(message,isError=false){accountStatus.textContent=message;accountStatus.classList.toggle('error',isError)}
 function updateAccountUI(){
   const loggedIn=Boolean(accountUser);document.querySelector('#account-title').textContent=loggedIn?'Sua conta':'Entrar';
+  if(loggedIn){try{localStorage.setItem(deviceEntryKey,'account')}catch{}}
   document.querySelector('.account-copy').textContent=loggedIn?`Conectado como ${accountUser.email}. Sua rotina está vinculada a esta conta.`:'Use seu e-mail para acessar ou criar uma conta e guardar o progresso da rotina.';
   accountForm.hidden=loggedIn;accountSwitch.hidden=loggedIn;accountLogout.hidden=!loggedIn;
   if(loggedIn)setAccountStatus('Rotina sincronizada nesta conta.');
@@ -199,6 +202,7 @@ function configureAccount(){
   accountClient.auth.getSession().then(({data})=>{accountUser=data.session?.user||null;updateAccountUI();if(accountUser)syncRoutineFromCloud()});
 }
 accountSwitch.addEventListener('click',()=>{accountMode=accountMode==='login'?'signup':'login';document.querySelector('#account-title').textContent=accountMode==='signup'?'Criar conta':'Entrar';accountForm.querySelector('button').textContent=accountMode==='signup'?'Criar conta ↗':'Entrar ↗';accountSwitch.textContent=accountMode==='signup'?'Já tem conta? Entrar':'Ainda não tem conta? Criar conta';document.querySelector('#account-password').autocomplete=accountMode==='signup'?'new-password':'current-password';setAccountStatus('')});
+accountGuest.addEventListener('click',()=>{try{localStorage.setItem(deviceEntryKey,'guest')}catch{};window.location.href='?pagina=home'});
 accountForm.addEventListener('submit',async event=>{
   event.preventDefault();if(!accountClient)return;
   const email=document.querySelector('#account-email').value.trim(),password=document.querySelector('#account-password').value;
