@@ -18,6 +18,26 @@ const books = [
   {title:'Alton Locke, Tailor and Poet',author:'Charles Kingsley',people:['outros'],year:'1850',genre:'Socialismo cristão',description:'Romance social sobre trabalho e pobreza, escrito por um participante do movimento cristão-social britânico.',read:'https://www.gutenberg.org/ebooks/8374',pdf:null,epub:'https://www.gutenberg.org/ebooks/8374.epub.images',excerpt:'A narrativa acompanha um jovem trabalhador e aborda as condições de vida e trabalho na Inglaterra industrial. A obra permite conhecer uma vertente histórica do socialismo cristão.'},
   {title:'Rerum novarum: sobre a condição dos operários',author:'Papa Leão XIII',people:['outros'],year:'1891',genre:'Doutrina social cristã',description:'Encíclica que responde à questão operária e formula princípios da doutrina social católica.',read:'https://www.vatican.va/content/leo-xiii/pt/encyclicals/documents/hf_l-xiii_enc_15051891_rerum-novarum.html',pdf:null,epub:null,excerpt:'Publicada em 1891, a encíclica trata das condições dos trabalhadores, dos deveres de patrões e empregados e do papel de associações. É uma referência da doutrina social católica, distinta do socialismo marxista.'}
 ];
+const bookCovers={
+  'Manifesto do Partido Comunista':15393403,
+  'Salário, preço e lucro':11740388,
+  'O 18 de Brumário de Luís Bonaparte':1990845,
+  'A Guerra Civil em França':15596309,
+  'O Capital · Livro I':11792982,
+  'A origem da família, da propriedade privada e do Estado':11752416,
+  'Do socialismo utópico ao socialismo científico':15320092,
+  'O Estado e a Revolução':12727116,
+  'O socialismo e o homem em Cuba':1622308,
+  'Reforma ou Revolução?':15156366,
+  'A Revolução Permanente':9284846,
+  'Sobre os Fundamentos do Leninismo':8069655,
+  'Sobre a Contradição':15351252,
+  'Socialism: An Economic and Sociological Analysis':8432602,
+  'Economic Calculation in the Socialist Commonwealth':721393,
+  'The Road to Serfdom':6991871,
+  'Alton Locke, Tailor and Poet':8235267,
+  'Rerum novarum: sobre a condição dos operários':4861871
+};
 const grid = document.querySelector('#book-grid');
 let activeFilter = 'todos';
 const escapeHtml = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,10 +45,9 @@ const formatAction = (url, label, title) => url ? `<a href="${url}" target="_bla
 function render(){
   const term = document.querySelector('#search').value.trim().toLocaleLowerCase('pt-BR');
   const shown = books.filter(b => (activeFilter==='todos'||(activeFilter==='criticas'?b.critical:activeFilter==='christian'?b.genre.toLocaleLowerCase('pt-BR').includes('crist'):b.people.includes(activeFilter))) && `${b.title} ${b.author} ${b.genre}`.toLocaleLowerCase('pt-BR').includes(term));
-  grid.innerHTML = shown.map(b=>`<article class="book-card"><div class="book-cover" data-genre="${escapeHtml(b.genre)}" role="img" aria-label="Capa ilustrativa de ${escapeHtml(b.title)}"><span class="cover-mark">MARGEM · CADERNOS</span><span class="cover-symbol" aria-hidden="true">${coverSymbol(b.genre)}</span><strong>${escapeHtml(b.title)}</strong><small>${escapeHtml(b.author)} · ${b.year}</small><span class="cover-rule"></span></div><div class="book-info"><div class="book-top"><span class="genre">${escapeHtml(b.genre)} · ${b.year}</span><span class="price">R$ 0,00</span></div><h3>${escapeHtml(b.title)}</h3><span class="book-author">${escapeHtml(b.author)}</span><p>${escapeHtml(b.description)}</p><div class="book-actions">${formatAction(b.epub,'EPUB',b.title)}${formatAction(b.pdf,'PDF',b.title)}<button class="read-btn" data-book="${books.indexOf(b)}">Ler aqui ↗</button></div></div></article>`).join('') || '<p class="empty-state">Nenhuma leitura encontrada. Tente outra busca.</p>';
+  grid.innerHTML = shown.map(b=>`<article class="book-card"><div class="book-cover"><img src="https://covers.openlibrary.org/b/id/${bookCovers[b.title]}-L.jpg?default=false" alt="Capa catalogada de ${escapeHtml(b.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('cover-unavailable')"></div><div class="book-info"><div class="book-top"><span class="genre">${escapeHtml(b.genre)} · ${b.year}</span><span class="price">R$ 0,00</span></div><h3>${escapeHtml(b.title)}</h3><span class="book-author">${escapeHtml(b.author)}</span><p>${escapeHtml(b.description)}</p><div class="book-actions">${formatAction(b.epub,'EPUB',b.title)}${formatAction(b.pdf,'PDF',b.title)}<button class="read-btn" data-book="${books.indexOf(b)}">Ler aqui ↗</button></div></div></article>`).join('') || '<p class="empty-state">Nenhuma leitura encontrada. Tente outra busca.</p>';
   grid.querySelectorAll('.read-btn').forEach(btn=>btn.addEventListener('click',()=>openReader(books[Number(btn.dataset.book)])));
 }
-function coverSymbol(genre){return ({'Programa político':'✦','Economia política':'◉','História':'✺','Sociedade':'⌘','Filosofia':'◇','Leninismo':'☼','Revolução cubana':'★','Estratégia política':'✳','Trotskismo':'↗','Marxismo-leninismo':'✦','Maoismo':'☼','Crítica ao socialismo':'⇄','Crítica ao planejamento':'⇄','Socialismo cristão':'✝','Doutrina social cristã':'✝'})[genre]||'✧'}
 function openReader(book){
   document.querySelector('#reader-title').textContent=book.title;
   document.querySelector('#reader-author').textContent=`${book.author} · ${book.year}`;
@@ -116,35 +135,6 @@ function renderRoutine(){
 }
 renderRoutine();
 
-const politicalAxes=[
-  ['Economia','A economia deve ter forte planejamento público para reduzir desigualdades.'],['Bem-estar','Serviços essenciais devem ser garantidos universalmente pelo Estado.'],['Propriedade','Cooperativas e propriedade coletiva devem ter papel maior na economia.'],['Democracia','Decisões políticas importantes devem envolver participação cidadã direta.'],['Liberdades civis','Liberdades de expressão e associação devem ser protegidas mesmo em tempos de crise.'],['Autoridade','Manter a ordem social pode justificar limites maiores à contestação pública.'],['Tradição','Instituições e costumes tradicionais merecem ser preservados quando possível.'],['Mudança social','É melhor reformar gradualmente as instituições do que substituí-las rapidamente.'],['Internacionalismo','A cooperação entre países deve ter prioridade sobre a autonomia nacional.'],['Migração e fronteiras','A política deve priorizar fronteiras abertas e circulação de pessoas.'],['Ecologia','Proteger o ambiente deve ter prioridade mesmo quando isso reduz o crescimento econômico.'],['Tecnologia','A inovação tecnológica deve avançar com poucas restrições públicas.']
-];
-const politicalFamilies=[
-  {name:'Social-democracia',vectors:[1,1,.25,.3,.8,.2,.15,.8,.5,.4,.7,.1]},
-  {name:'Socialismo democrático',vectors:[1,1,1,.65,.8,.1,.05,.35,.7,.5,.8,.1]},
-  {name:'Socialismo libertário',vectors:[.6,.55,.9,1,1,0,0,.2,.75,.8,.75,.2]},
-  {name:'Liberalismo',vectors:[.1,.4,.05,.55,.95,.15,.35,.65,.6,.7,.4,.85]},
-  {name:'Conservadorismo',vectors:[.25,.3,.05,.25,.55,.75,.95,.7,.2,.15,.25,.3]},
-  {name:'Ecologia política',vectors:[.6,.65,.45,.65,.8,.15,.3,.7,.7,.55,1,.25]},
-  {name:'Comunismo de Estado',vectors:[.95,.9,.95,.1,.25,.95,.3,.15,.5,.25,.55,.15]}
-];
-const politicalRoot=document.querySelector('#political-quiz');
-let politicalAnswers=Array(politicalAxes.length).fill(null);
-let politicalStep=0;
-function renderPoliticalQuiz(showResult=false){
-  if(showResult){
-    const normalized=politicalAnswers.map(value=>value/4);
-    const matches=politicalFamilies.map(family=>({name:family.name,score:Math.round((1-Math.sqrt(family.vectors.reduce((sum,v,i)=>sum+(v-normalized[i])**2,0)/family.vectors.length))*100)})).sort((a,b)=>b.score-a.score);
-    politicalRoot.innerHTML=`<div class="political-result"><span class="level-tag">SEU MAPA · APROXIMAÇÃO</span><h3>Alguns pontos de contato</h3><p>Com base nessas respostas, estas tradições ficaram mais próximas das suas posições. O número mede semelhança aproximada com os vetores deste questionário.</p><div class="family-results">${matches.slice(0,4).map(item=>`<div class="family-result"><div><strong>${item.name}</strong><span>${item.score}%</span></div><div class="axis-track"><i style="width:${item.score}%"></i></div></div>`).join('')}</div><h4>Suas respostas por eixo</h4><div class="axis-results">${politicalAxes.map(([name],i)=>`<div class="axis-result"><span>${name}</span><div class="axis-track"><i style="width:${politicalAnswers[i]*25}%"></i></div><b>${['Discordo','Discordo em parte','Neutro','Concordo em parte','Concordo'][politicalAnswers[i]]}</b></div>`).join('')}</div><button class="political-restart">Refazer o mapa ↻</button></div>`;
-    politicalRoot.querySelector('.political-restart').addEventListener('click',()=>{politicalAnswers=Array(12).fill(null);politicalStep=0;renderPoliticalQuiz()});return;
-  }
-  const [axis,statement]=politicalAxes[politicalStep];
-  politicalRoot.innerHTML=`<div class="routine-kicker">EIXO ${String(politicalStep+1).padStart(2,'0')} · ${axis.toUpperCase()}</div><div class="quiz-progress"><span>${politicalStep+1} DE 12</span><div class="quiz-progress-bar"><span style="width:${(politicalStep+1)/12*100}%"></span></div></div><h3 class="quiz-question">${statement}</h3><div class="political-scale">${['Discordo','Discordo em parte','Neutro','Concordo em parte','Concordo'].map((label,i)=>`<button class="political-choice ${politicalAnswers[politicalStep]===i?'chosen':''}" data-value="${i}">${label}</button>`).join('')}</div><div class="quiz-controls"><button class="political-back" ${politicalStep===0?'disabled':''}>← Voltar</button><button class="political-next" ${politicalAnswers[politicalStep]===null?'disabled':''}>${politicalStep===11?'Ver resultado':'Próximo'} →</button></div>`;
-  politicalRoot.querySelectorAll('.political-choice').forEach(button=>button.addEventListener('click',()=>{politicalAnswers[politicalStep]=Number(button.dataset.value);renderPoliticalQuiz()}));
-  politicalRoot.querySelector('.political-back').addEventListener('click',()=>{if(politicalStep>0){politicalStep--;renderPoliticalQuiz()}});
-  politicalRoot.querySelector('.political-next').addEventListener('click',()=>{if(politicalAnswers[politicalStep]===null)return;if(politicalStep===11)renderPoliticalQuiz(true);else{politicalStep++;renderPoliticalQuiz()}});
-}
-renderPoliticalQuiz();
 
 const currents = {
   marxismo:{title:'Marxismo',subtitle:'Uma tradição de crítica social e análise histórica.',body:'Marxismo é o nome dado a um conjunto de ideias desenvolvidas a partir dos trabalhos de Karl Marx e Friedrich Engels e das tradições que os interpretaram. Entre seus temas estão as classes sociais, o trabalho, as formas de produção, o Estado e as mudanças históricas. Marxistas discordam sobre estratégia, democracia, economia e o significado dos próprios textos.',reading:'Manifesto do Partido Comunista',url:'https://www.marxists.org/portugues/marx/1848/ManifestoDoPartidoComunista/index.htm'},
