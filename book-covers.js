@@ -1,0 +1,23 @@
+window.bookCoverIds={
+  "Política": 12863144,
+  "Leviatã": 6525465,
+  "Da República": 10426348,
+  "Senso comum": 5921030,
+  "Utopia": 7222976,
+  "O espírito das leis": 10909618,
+  "Dois tratados sobre o governo": 13704679,
+  "Constituição de Atenas": 5778561,
+  "Carta sobre a tolerância": 705335,
+  "Discurso sobre a origem da desigualdade": 7504483,
+  "Do contrato social": 111360,
+  "Reflexões sobre a Revolução na França": 7141859,
+  "Os direitos do homem": 12726959,
+  "A democracia na América": 13281409,
+  "A sujeição das mulheres": 2992627,
+  "O Antigo Regime e a Revolução": 12042337,
+  "Sobre a liberdade": 966821,
+  "Considerações sobre o governo representativo": 3325330,
+  "Reivindicação dos direitos da mulher": 15281585,
+  "A metafísica dos costumes": 350500,
+  "A riqueza das nações": 12816911
+};

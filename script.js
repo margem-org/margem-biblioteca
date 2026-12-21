@@ -1,4 +1,4 @@
-const books = [
+const baseBooks = [
   {title:'Manifesto do Partido Comunista',author:'Karl Marx & Friedrich Engels',people:['marx','engels'],year:'1848',genre:'Programa político',description:'Um chamado à organização dos trabalhadores e uma análise das classes e das mudanças históricas.',read:'https://www.marxists.org/portugues/marx/1848/ManifestoDoPartidoComunista/index.htm',pdf:'https://www.marxists.org/portugues/marx/1848/ManifestoDoPartidoComunista/manifesto.pdf',epub:'https://www.marxists.org/portugues/marx/1848/ManifestoDoPartidoComunista/manifesto.epub',excerpt:'A história de todas as sociedades até hoje existentes é a história das lutas de classes. Publicado em 1848, o Manifesto apresenta uma leitura histórica da sociedade e um convite à ação coletiva.'},
   {title:'Salário, preço e lucro',author:'Karl Marx',people:['marx'],year:'1865',genre:'Economia política',description:'Uma exposição concisa sobre salários, lucro e a relação entre trabalho e capital.',read:'https://www.marxists.org/portugues/marx/1865/salario/index.htm',pdf:null,epub:'https://www.marxists.org/portugues/marx/1865/salario/Salario_Preco_Lucro.epub',excerpt:'Marx discute como se formam os salários e os preços e por que a luta por melhores salários segue relevante para os trabalhadores.'},
   {title:'O 18 de Brumário de Luís Bonaparte',author:'Karl Marx',people:['marx'],year:'1852',genre:'História',description:'Uma análise da política francesa e das condições sociais que levaram ao golpe de Luís Bonaparte.',read:'https://www.marxists.org/portugues/marx/1852/brumario/index.htm',pdf:null,epub:null,excerpt:'Nesta análise histórica, Marx acompanha as disputas políticas na França e examina como interesses e classes se articulam em momentos de crise.'},
@@ -18,7 +18,9 @@ const books = [
   {title:'Alton Locke, Tailor and Poet',author:'Charles Kingsley',people:['outros'],year:'1850',genre:'Socialismo cristão',description:'Romance social sobre trabalho e pobreza, escrito por um participante do movimento cristão-social britânico.',read:'https://www.gutenberg.org/ebooks/8374',pdf:null,epub:'https://www.gutenberg.org/ebooks/8374.epub.images',excerpt:'A narrativa acompanha um jovem trabalhador e aborda as condições de vida e trabalho na Inglaterra industrial. A obra permite conhecer uma vertente histórica do socialismo cristão.'},
   {title:'Rerum novarum: sobre a condição dos operários',author:'Papa Leão XIII',people:['outros'],year:'1891',genre:'Doutrina social cristã',description:'Encíclica que responde à questão operária e formula princípios da doutrina social católica.',read:'https://www.vatican.va/content/leo-xiii/pt/encyclicals/documents/hf_l-xiii_enc_15051891_rerum-novarum.html',pdf:null,epub:null,excerpt:'Publicada em 1891, a encíclica trata das condições dos trabalhadores, dos deveres de patrões e empregados e do papel de associações. É uma referência da doutrina social católica, distinta do socialismo marxista.'}
 ];
-const bookCovers={
+const books=[...baseBooks,...(window.extraBooks||[])];
+document.querySelector('#book-count').innerHTML=`${books.length}<br><b>TÍTULOS</b>`;
+const bookCovers={...(window.bookCoverIds||{}),
   'Manifesto do Partido Comunista':15393403,
   'Salário, preço e lucro':11740388,
   'O 18 de Brumário de Luís Bonaparte':1990845,
@@ -39,30 +41,53 @@ const bookCovers={
   'Rerum novarum: sobre a condição dos operários':4861871
 };
 const grid = document.querySelector('#book-grid');
-let activeFilter = new URLSearchParams(location.search).get('autor')||'todos';
-document.querySelectorAll('.filter').forEach(button=>button.classList.toggle('active',button.dataset.filter===activeFilter));
-document.querySelectorAll('.author-card').forEach(card=>{const selected=card.dataset.author===activeFilter;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected))});
+const categoryTabs=document.querySelector('#category-tabs');
+const authorTabs=document.querySelector('#author-tabs');
+const params=new URLSearchParams(location.search);
+let activeCategory=params.get('tema')||'todos';
+let activeAuthor=params.get('autor')||'todos';
 const escapeHtml = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slugify = value => value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const canonicalAuthorKey = key => ({'karl-marx':'marx','friedrich-engels':'engels','friedrich-hayek':'friedrich-a-hayek','friedrich-a-von-hayek':'friedrich-a-hayek'})[key]||key;
+function bookCategory(book){
+  if(book.category)return book.category;
+  if(book.critical)return 'Liberalismo e economia política';
+  if(book.genre.toLocaleLowerCase('pt-BR').includes('crist'))return 'Socialismo cristão';
+  if(book.genre==='História'||book.genre==='Revolução cubana')return 'História política';
+  return 'Socialismo e revolução';
+}
+function bookAuthorKeys(book){
+  if(book.people?.includes('marx')||book.people?.includes('engels'))return book.people.filter(key=>['marx','engels'].includes(key));
+  const names=book.people?.length&&!book.people.includes('outros')?book.people:[book.author];
+  return names.flatMap(name=>String(name).split(/\s*&\s*|\s+e\s+|\s+and\s+|,\s*/).map(part=>canonicalAuthorKey(slugify(part.trim()))).filter(Boolean));
+}
+function renderLibraryFilters(){
+  const categories=[...new Set(books.map(bookCategory))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const authors=[...new Map(books.flatMap(book=>bookAuthorKeys(book).map(key=>{const index=bookAuthorKeys(book).indexOf(key);const parts=book.author.split(/\s*&\s*|\s+e\s+|\s+and\s+|,\s*/);return [key,key==='marx'?'Karl Marx':key==='engels'?'Friedrich Engels':(book.people?.includes('marx')||book.people?.includes('engels')?parts[index]:parts.find(part=>canonicalAuthorKey(slugify(part.trim()))===key)||book.author)]}))).entries()];
+  categoryTabs.innerHTML=`<button class="filter ${activeCategory==='todos'?'active':''}" data-category="todos">Todos</button>${categories.map(label=>`<button class="filter ${activeCategory===slugify(label)?'active':''}" data-category="${slugify(label)}">${escapeHtml(label)}</button>`).join('')}`;
+  authorTabs.innerHTML=`<button class="filter ${activeAuthor==='todos'?'active':''}" data-author-filter="todos">Todos</button>${authors.sort((a,b)=>a[1].localeCompare(b[1],'pt-BR')).map(([key,label])=>`<button class="filter ${activeAuthor===key?'active':''}" data-author-filter="${key}">${escapeHtml(label)}</button>`).join('')}`;
+  categoryTabs.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{activeCategory=button.dataset.category;renderLibraryFilters();render()}));
+  authorTabs.querySelectorAll('[data-author-filter]').forEach(button=>button.addEventListener('click',()=>{activeAuthor=button.dataset.authorFilter;renderLibraryFilters();render()}));
+}
 const formatAction = (url, label, title) => url ? `<a href="${url}" target="_blank" rel="noreferrer" aria-label="Abrir ${label} para ${escapeHtml(title)}">↓ ${label}</a>` : `<span class="format-unavailable" title="Este formato não foi localizado para esta edição">${label} indisponível</span>`;
 function render(){
   const term = document.querySelector('#search').value.trim().toLocaleLowerCase('pt-BR');
-  const shown = books.filter(b => (activeFilter==='todos'||(activeFilter==='criticas'?b.critical:activeFilter==='christian'?b.genre.toLocaleLowerCase('pt-BR').includes('crist'):b.people.includes(activeFilter))) && `${b.title} ${b.author} ${b.genre}`.toLocaleLowerCase('pt-BR').includes(term));
-  grid.innerHTML = shown.map(b=>`<article class="book-card"><div class="book-cover"><img src="https://covers.openlibrary.org/b/id/${bookCovers[b.title]}-L.jpg?default=false" alt="Capa catalogada de ${escapeHtml(b.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentElement.classList.add('cover-unavailable')"></div><div class="book-info"><div class="book-top"><span class="genre">${escapeHtml(b.genre)} · ${b.year}</span><span class="price">R$ 0,00</span></div><h3>${escapeHtml(b.title)}</h3><span class="book-author">${escapeHtml(b.author)}</span><p>${escapeHtml(b.description)}</p><div class="book-actions">${formatAction(b.epub,'EPUB',b.title)}${formatAction(b.pdf,'PDF',b.title)}<button class="read-btn" data-book="${books.indexOf(b)}">Ler aqui ↗</button></div></div></article>`).join('') || '<p class="empty-state">Nenhuma leitura encontrada. Tente outra busca.</p>';
+  const shown = books.filter(b => (activeCategory==='todos'||slugify(bookCategory(b))===activeCategory) && (activeAuthor==='todos'||bookAuthorKeys(b).includes(activeAuthor)) && `${b.title} ${b.author} ${bookCategory(b)}`.toLocaleLowerCase('pt-BR').includes(term));
+  grid.innerHTML = shown.map(b=>{const cover=bookCovers[b.title]||b.coverId;const coverMarkup=cover?`<img src="https://covers.openlibrary.org/b/id/${cover}-L.jpg?default=false" alt="Capa catalogada de ${escapeHtml(b.title)}" loading="lazy" referrerpolicy="no-referrer">`:'<span class="cover-unavailable-message">Capa não localizada<br>nesta edição</span>';return `<article class="book-card"><div class="book-cover">${coverMarkup}</div><div class="book-info"><div class="book-top"><span class="genre">${escapeHtml(bookCategory(b))} · ${b.year}</span><span class="price ${b.access==='catalog'?'catalog-badge':''}">${b.access==='catalog'?'CATÁLOGO':'GRÁTIS'}</span></div><h3>${escapeHtml(b.title)}</h3><span class="book-author">${escapeHtml(b.author)}</span><p>${escapeHtml(b.description)}</p><div class="book-actions">${b.access==='catalog'?`<button class="read-btn" data-book="${books.indexOf(b)}">Ver edições ↗</button>`:`${formatAction(b.epub,'EPUB',b.title)}${formatAction(b.pdf,'PDF',b.title)}<button class="read-btn" data-book="${books.indexOf(b)}">Ler aqui ↗</button>`}</div></div></article>`}).join('') || '<p class="empty-state">Nenhuma leitura encontrada. Tente outro tema, autor ou busca.</p>';
   grid.querySelectorAll('.read-btn').forEach(btn=>btn.addEventListener('click',()=>openReader(books[Number(btn.dataset.book)])));
 }
 function openReader(book){
   document.querySelector('#reader-title').textContent=book.title;
   document.querySelector('#reader-author').textContent=`${book.author} · ${book.year}`;
-  document.querySelector('#reader-body').textContent=book.excerpt;
-  const link=document.querySelector('#reader-link');link.href=book.read;
+  document.querySelector('#reader-body').textContent=book.access==='catalog'?`${book.description}\n\nEsta entrada leva a uma ficha de catálogo. A disponibilidade do texto completo depende da edição.`:book.excerpt;
+  const link=document.querySelector('#reader-link');link.href=book.read;link.textContent=book.access==='catalog'?'Ver edições e disponibilidade no catálogo ↗':'Abrir texto completo no acervo ↗';
   document.querySelector('#reader').showModal();
 }
-document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{activeFilter=btn.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.author-card').forEach(x=>{const selected=x.dataset.author===activeFilter; x.classList.toggle('selected',selected);x.setAttribute('aria-pressed',String(selected))});render()}));
-document.querySelectorAll('.author-card').forEach(card=>card.addEventListener('click',()=>{const f=card.dataset.author;window.location.href=`?pagina=acervo&autor=${encodeURIComponent(f)}`}));
+document.querySelectorAll('.author-card').forEach(card=>card.addEventListener('click',()=>{const f=card.dataset.author;if(f==='criticas')window.location.href=`?pagina=acervo&tema=${encodeURIComponent(slugify('Liberalismo e economia política'))}`;else if(f==='christian')window.location.href=`?pagina=acervo&tema=${encodeURIComponent(slugify('Socialismo cristão'))}`;else window.location.href=`?pagina=acervo&autor=${encodeURIComponent(f==='todos'?'todos':f)}`}));
 document.querySelector('#search').addEventListener('input',render);
 document.querySelector('.reader-close').addEventListener('click',()=>document.querySelector('#reader').close());
 document.querySelector('#reader').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
-render();
+renderLibraryFilters();render();
 
 const routineStoreKey = 'margemRoutine';
 const quizQuestions = [
@@ -125,7 +150,7 @@ function renderRoutine(){
   const plan=routinePlans[state.level];
   const start=new Date(`${state.started}T12:00:00`);const now=new Date();
   const dayCount=Math.max(0,Math.floor((new Date(`${todayKey(now)}T12:00:00`)-start)/86400000));
-  const dayIndex=dayCount%plan.days.length;const readingPool=books.filter(book=>!book.critical&&!book.genre.toLowerCase().includes('crist'));const book=readingPool[dayIndex%readingPool.length];const task=plan.days[dayIndex];const current=[book.title,task[0],`${task[1]} · ${book.author}`];
+  const dayIndex=dayCount%plan.days.length;const readingPool=books.filter(book=>book.access!=='catalog'&&!book.critical&&!book.genre.toLowerCase().includes('crist'));const book=readingPool[dayIndex%readingPool.length];const task=plan.days[dayIndex];const current=[book.title,task[0],`${task[1]} · ${book.author}`];
   const done=Array.isArray(state.completed)?state.completed:[];const today=todayKey();const completed=done.includes(today);
   const week=plan.days.map((item,i)=>{const suggested=readingPool[i%readingPool.length];return `<div class="plan-day"><span>DIA ${String(i+1).padStart(2,'0')}</span><div><strong>${suggested.title}</strong><small>${item[0]} · ${item[1]}</small></div></div>`}).join('');
   routineRoot.innerHTML=`<div class="routine-result"><div><span class="level-tag">${plan.tag}</span><h3>${plan.name}</h3><p>${plan.intro}</p><div class="plan-list">${week}</div><button class="routine-reset">Refazer o quiz ↻</button></div><aside class="goal-card"><span class="routine-kicker">SUA META DE HOJE · DIA ${dayIndex+1}</span><h4>${current[0]}</h4><p>${current[1]}</p><div class="goal-meta"><span>${current[2]}</span><span>GRÁTIS</span></div><button class="goal-button ${completed?'completed':''}" aria-pressed="${completed}">${completed?'Meta concluída ✓':'Marcar meta como concluída'}</button><div class="goal-streak"><span>DIAS CONCLUÍDOS EM SEQUÊNCIA</span><strong>${streakFor(done)} ${streakFor(done)===1?'DIA':'DIAS'}</strong></div></aside></div>`;
