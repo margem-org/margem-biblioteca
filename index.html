@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth-config.js?v=account-modern-auth-v2-20261221"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=account-modern-auth-v2-20261221" />
+  <link rel="stylesheet" href="style.css?v=modern-marx-hero-v3-20261221" />
   <style>
     .home-hub .hub-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .home-hub .hub-card{min-height:175px;position:relative;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;padding:20px 22px;background:#e8dfce;border:1px solid #d0c0a7;color:#261a1c;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
@@ -37,18 +37,17 @@
   <main>
     <section class="hero" id="inicio">
       <div class="hero-grain"></div>
-      <div class="hero-copy"><p class="eyebrow light"><span></span> IDEIAS EM DISPUTA · LEITURA ABERTA</p>
-        <h1>O pensamento<br>também é <i>nosso.</i></h1>
-        <p class="hero-intro">Marx, Engels, Che, Mises e outras vozes. Explore tradições políticas, críticas e revoluções em textos e guias para ler com contexto.</p>
-        <a class="pill-button" href="?pagina=acervo">Entrar na biblioteca <span>↘</span></a>
+      <div class="hero-copy"><p class="eyebrow light"><span></span> TEORIA · HISTÓRIA · DEBATE</p>
+        <h1>Marx, Lênin,<br>ideias em <i>disputa.</i></h1>
+        <p class="hero-intro">Leia autores socialistas, críticos liberais e relatos de revoluções. Compare argumentos e acompanhe as ideias no contexto em que foram escritas.</p>
+        <a class="pill-button" href="?pagina=acervo">Explorar livros <span>↗</span></a>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="hero-emblem-orbit"></div><div class="hero-emblem-orbit orbit-inner"></div>
-        <span class="hero-star star-a">✦</span><span class="hero-star star-b">✧</span>
-        <div class="hero-emblem"><span>1917</span><b>IDEIAS<br>EM MOVIMENTO</b><small>ESTANTE ABERTA · 01</small></div>
-        <div class="hero-ribbon">CONHECER · COMPARAR · DEBATER</div>
+        <div class="hero-stage-glow"></div><div class="hero-stage-ring"></div><div class="hero-stage-base"></div>
+        <model-viewer class="marx-hero-model" src="assets/marx.glb" alt="Escultura de Karl Marx" loading="eager" camera-controls touch-action="pan-y" camera-orbit="0deg 76deg 135%" min-camera-orbit="auto 62deg 105%" max-camera-orbit="auto 88deg 170%" shadow-intensity="1" exposure="1.08" environment-intensity="1.15" interaction-prompt="none"></model-viewer>
+        <div class="hero-stage-label"><span>BUSTO · FILÓSOFO</span><b>Karl Marx</b><small>1818 — 1883</small></div>
       </div>
-      <div class="hero-index">01 <span>—</span> 1848 / AGORA</div>
+      <div class="hero-index">MARGEM <span>·</span> Biblioteca de ideias políticas</div>
     </section>
 
     <section class="home-hub section-wrap" aria-labelledby="hub-title">
