@@ -171,14 +171,24 @@ const accountStatus=document.querySelector('#account-status');
 const accountForm=document.querySelector('#account-form');
 const accountSwitch=document.querySelector('#account-switch');
 const accountGuest=document.querySelector('#account-guest');
+const accountConfirmation=document.querySelector('#account-confirmation');
 const accountLogout=document.querySelector('#account-logout');
 function setAccountStatus(message,isError=false){accountStatus.textContent=message;accountStatus.classList.toggle('error',isError)}
 function updateAccountUI(){
   const loggedIn=Boolean(accountUser);document.querySelector('#account-title').textContent=loggedIn?'Sua conta':'Entrar';
-  if(loggedIn){try{localStorage.setItem(deviceEntryKey,'account')}catch{}}
+  if(loggedIn){try{localStorage.setItem(deviceEntryKey,'account');sessionStorage.removeItem('margem-pending-email')}catch{}}
   document.querySelector('.account-copy').textContent=loggedIn?`Conectado como ${accountUser.email}. Sua rotina está vinculada a esta conta.`:'Use seu e-mail para acessar ou criar uma conta e guardar o progresso da rotina.';
-  accountForm.hidden=loggedIn;accountSwitch.hidden=loggedIn;accountLogout.hidden=!loggedIn;
-  if(loggedIn)setAccountStatus('Rotina sincronizada nesta conta.');
+  accountForm.hidden=loggedIn;accountSwitch.hidden=loggedIn;accountGuest.hidden=loggedIn;accountLogout.hidden=!loggedIn;
+  if(loggedIn){accountConfirmation.hidden=true;setAccountStatus(new URLSearchParams(location.search).has('auth')?'E-mail confirmado. Você já entrou na sua conta.':'Rotina sincronizada nesta conta.')}
+}
+function emailRedirectUrl(){return new URL('?pagina=conta&auth=confirmado',location.origin+location.pathname).toString()}
+function showConfirmation(email,message='Confira sua caixa de entrada para confirmar o cadastro.'){
+  accountForm.hidden=true;accountSwitch.hidden=true;accountGuest.hidden=true;accountConfirmation.hidden=false;
+  document.querySelector('#account-title').textContent='Confirme seu e-mail';
+  document.querySelector('.account-copy').textContent=message;
+  document.querySelector('#account-email').value=email||'';
+  document.querySelector('#confirmation-email').textContent=email;
+  setAccountStatus('O remetente da mensagem é Supabase Auth.');
 }
 async function saveRoutineToCloud(data){
   if(!accountClient||!accountUser)return;
@@ -207,13 +217,23 @@ accountForm.addEventListener('submit',async event=>{
   event.preventDefault();if(!accountClient)return;
   const email=document.querySelector('#account-email').value.trim(),password=document.querySelector('#account-password').value;
   const submit=accountForm.querySelector('button');submit.disabled=true;setAccountStatus(accountMode==='signup'?'Criando conta…':'Entrando…');
-  const result=accountMode==='signup'?await accountClient.auth.signUp({email,password}):await accountClient.auth.signInWithPassword({email,password});
+  const result=accountMode==='signup'?await accountClient.auth.signUp({email,password,options:{emailRedirectTo:emailRedirectUrl()}}):await accountClient.auth.signInWithPassword({email,password});
   submit.disabled=false;
-  if(result.error){setAccountStatus(result.error.message==='Invalid login credentials'?'E-mail ou senha incorretos.':result.error.message,true);return}
-  if(accountMode==='signup'&&!result.data.session){setAccountStatus('Conta criada. Confira seu e-mail para confirmar o cadastro e depois entre.');return}
+  if(result.error){const message=result.error.message;setAccountStatus(message==='Invalid login credentials'?'E-mail ou senha incorretos.':message.toLowerCase().includes('redirect')?'O Supabase ainda não permite este endereço de retorno. Adicione o link do site às Redirect URLs nas configurações de Auth.':message,true);return}
+  if(accountMode==='signup'&&!result.data.session){try{sessionStorage.setItem('margem-pending-email',email)}catch{};showConfirmation(email);return}
   accountUser=result.data.user;updateAccountUI();await syncRoutineFromCloud();
 });
+document.querySelector('#resend-confirmation').addEventListener('click',async event=>{
+  const button=event.currentTarget;let email=document.querySelector('#account-email').value.trim();if(!email){try{email=sessionStorage.getItem('margem-pending-email')||''}catch{}}
+  if(!accountClient||!email){setAccountStatus('Digite seu e-mail na tela de entrar para reenviar a confirmação.',true);accountConfirmation.hidden=true;accountForm.hidden=false;return}
+  button.disabled=true;setAccountStatus('Enviando outra mensagem…');
+  const {error}=await accountClient.auth.resend({type:'signup',email,options:{emailRedirectTo:emailRedirectUrl()}});
+  button.disabled=false;setAccountStatus(error?error.message:'E-mail reenviado. Confira a caixa de entrada, spam e promoções.',Boolean(error));
+});
+document.querySelector('#back-to-login').addEventListener('click',()=>{accountConfirmation.hidden=true;accountForm.hidden=false;accountSwitch.hidden=false;accountGuest.hidden=false;document.querySelector('#account-title').textContent='Entrar';document.querySelector('.account-copy').textContent='Use seu e-mail para acessar ou criar uma conta e guardar o progresso da rotina.';accountMode='login';accountForm.querySelector('button').textContent='Entrar ↗';accountSwitch.textContent='Ainda não tem conta? Criar conta';setAccountStatus('')});
 accountLogout.addEventListener('click',async()=>{if(accountClient)await accountClient.auth.signOut();accountUser=null;updateAccountUI();setAccountStatus('Você saiu da conta.')});
+const confirmationError=new URLSearchParams(location.hash.slice(1)).get('error_description');
+if(confirmationError){let pendingEmail='';try{pendingEmail=sessionStorage.getItem('margem-pending-email')||''}catch{};showConfirmation(pendingEmail,'Esse link não confirmou o endereço. Ele pode ter expirado ou já ter sido usado. Reenvie a mensagem para receber um link novo.');setAccountStatus('O link de confirmação falhou. Reenvie o e-mail.',true)}
 configureAccount();
 
 

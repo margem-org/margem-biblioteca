@@ -11,9 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
   <script>const requestedPage=new URLSearchParams(location.search).get('pagina')||'home';const knownPages=['home','autores','acervo','correntes','socialismo-cristao','historia','mapa-politico','rotina','conta'];let deviceEntry=null;try{deviceEntry=localStorage.getItem('margem-device-entry-v1')}catch{deviceEntry='unavailable'}const p=knownPages.includes(requestedPage)?requestedPage:'home';document.documentElement.dataset.page=!deviceEntry&&p!=='conta'?'conta':p;</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth-config.js?v=account-gate-v1-20261221"></script>
+  <script src="auth-config.js?v=account-modern-auth-v2-20261221"></script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
-  <link rel="stylesheet" href="style.css?v=account-gate-v1-20261221" />
+  <link rel="stylesheet" href="style.css?v=account-modern-auth-v2-20261221" />
   <style>
     .home-hub .hub-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .home-hub .hub-card{min-height:175px;position:relative;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;padding:20px 22px;background:#e8dfce;border:1px solid #d0c0a7;color:#261a1c;text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
@@ -113,7 +113,7 @@
     </div></section>
     <section class="account-page section-wrap" id="conta">
       <div class="section-heading"><div><p class="eyebrow"><span></span> SUA ÁREA DE LEITURA</p><h2>Entre na sua <i>conta.</i></h2></div><p class="section-aside">Salve sua rotina e seu progresso<br>para continuar em outro aparelho.</p></div>
-      <div class="account-card" id="account-card"><span class="routine-kicker">MARGEM · CONTA</span><h3 id="account-title">Entrar</h3><p class="account-copy">Use seu e-mail para acessar ou criar uma conta e guardar o progresso da rotina.</p><form id="account-form"><label>E-mail<input id="account-email" type="email" autocomplete="email" required></label><label>Senha<input id="account-password" type="password" autocomplete="current-password" minlength="8" required></label><button class="account-submit" type="submit">Entrar ↗</button></form><button class="account-switch" id="account-switch" type="button">Ainda não tem conta? Criar conta</button><button class="account-guest" id="account-guest" type="button">Entrar sem login (não recomendado) <span>↗</span></button><p class="account-status" id="account-status" role="status"></p><button class="account-logout" id="account-logout" type="button" hidden>Sair da conta</button></div>
+      <div class="account-card" id="account-card"><span class="routine-kicker">MARGEM · CONTA</span><h3 id="account-title">Entrar</h3><p class="account-copy">Use seu e-mail para acessar ou criar uma conta e guardar o progresso da rotina.</p><form id="account-form"><label>E-mail<input id="account-email" type="email" autocomplete="email" required></label><label>Senha<input id="account-password" type="password" autocomplete="current-password" minlength="8" required></label><button class="account-submit" type="submit">Entrar ↗</button></form><div class="account-confirmation" id="account-confirmation" hidden><span class="confirmation-mark" aria-hidden="true">✉</span><h4>Confirme seu e-mail</h4><p>Enviamos a mensagem para <strong id="confirmation-email"></strong>.</p><p>Ela chega de <strong>Supabase Auth</strong>. Confira também spam e promoções. O link abre esta página e confirma seu acesso.</p><button class="account-submit" id="resend-confirmation" type="button">Reenviar e-mail</button><button class="account-switch" id="back-to-login" type="button">Voltar para entrar</button></div><button class="account-switch" id="account-switch" type="button">Ainda não tem conta? Criar conta</button><button class="account-guest" id="account-guest" type="button">Entrar sem login (não recomendado) <span>↗</span></button><p class="account-status" id="account-status" role="status"></p><button class="account-logout" id="account-logout" type="button" hidden>Sair da conta</button></div>
     </section>
     <section class="quote-band" id="sobre"><span class="quote-mark">“</span><blockquote>As ideias da classe dominante são, em cada época,<br>as ideias dominantes.</blockquote><p>MARX & ENGELS · A IDEOLOGIA ALEMÃ</p></section>
     <section class="about section-wrap"><p class="eyebrow"><span></span> SOBRE A MARGEM</p><div><h2>Conhecimento livre.<br><i>Leitura de todos.</i></h2><p>A Margem reúne textos marxistas, socialistas, cristãos e críticos do comunismo, além de guias didáticos de história. Um acervo para comparar argumentos, conhecer contextos e ler no seu ritmo.</p></div><a href="#acervo" class="text-link">Voltar à estante <span>↗</span></a></section>
@@ -134,6 +134,6 @@
   </script>
   <script src="extra-books.js?v=dark-library-100-v2-20261221"></script>
   <script src="book-covers.js?v=dark-library-100-v2-20261221"></script>
-  <script src="script.js?v=account-gate-v1-20261221"></script>
+  <script src="script.js?v=account-modern-auth-v2-20261221"></script>
 </body>
 </html>
