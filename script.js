@@ -219,7 +219,7 @@ accountForm.addEventListener('submit',async event=>{
   const submit=accountForm.querySelector('button');submit.disabled=true;setAccountStatus(accountMode==='signup'?'Criando conta…':'Entrando…');
   const result=accountMode==='signup'?await accountClient.auth.signUp({email,password,options:{emailRedirectTo:emailRedirectUrl()}}):await accountClient.auth.signInWithPassword({email,password});
   submit.disabled=false;
-  if(result.error){const message=result.error.message;setAccountStatus(message==='Invalid login credentials'?'E-mail ou senha incorretos.':message.toLowerCase().includes('redirect')?'O Supabase ainda não permite este endereço de retorno. Adicione o link do site às Redirect URLs nas configurações de Auth.':message,true);return}
+  if(result.error){const message=result.error.message;const normalized=message.toLowerCase();setAccountStatus(message==='Invalid login credentials'?'E-mail ou senha incorretos.':normalized.includes('email rate limit exceeded')||result.error.code==='over_email_send_rate_limit'?'Limite de emails por hora no Supabase, entre como convidado e tente novamente mais tarde':normalized.includes('redirect')?'O Supabase ainda não permite este endereço de retorno. Adicione o link do site às Redirect URLs nas configurações de Auth.':message,true);return}
   if(accountMode==='signup'&&!result.data.session){try{sessionStorage.setItem('margem-pending-email',email)}catch{};showConfirmation(email);return}
   accountUser=result.data.user;updateAccountUI();await syncRoutineFromCloud();
 });
