@@ -3,6 +3,7 @@ const books = [
   {title:'Salário, preço e lucro',author:'Karl Marx',people:['marx'],year:'1865',genre:'Economia política',description:'Uma exposição concisa sobre salários, lucro e a relação entre trabalho e capital.',read:'https://www.marxists.org/portugues/marx/1865/salario/index.htm',pdf:null,epub:'https://www.marxists.org/portugues/marx/1865/salario/Salario_Preco_Lucro.epub',excerpt:'Marx discute como se formam os salários e os preços e por que a luta por melhores salários segue relevante para os trabalhadores.'},
   {title:'O 18 de Brumário de Luís Bonaparte',author:'Karl Marx',people:['marx'],year:'1852',genre:'História',description:'Uma análise da política francesa e das condições sociais que levaram ao golpe de Luís Bonaparte.',read:'https://www.marxists.org/portugues/marx/1852/brumario/index.htm',pdf:null,epub:null,excerpt:'Nesta análise histórica, Marx acompanha as disputas políticas na França e examina como interesses e classes se articulam em momentos de crise.'},
   {title:'A Guerra Civil em França',author:'Karl Marx',people:['marx'],year:'1871',genre:'História',description:'O relato e a interpretação de Marx sobre a Comuna de Paris de 1871.',read:'https://www.marxists.org/portugues/marx/1871/guerra_civil/index.htm',pdf:'https://www.marxists.org/portugues/tematica/livros/por/pdf/45.pdf',epub:null,excerpt:'Marx reflete sobre a Comuna de Paris, a experiência de autogoverno popular que marcou a história política do século XIX.'},
+  {title:'O Capital · Livro I',author:'Karl Marx',people:['marx'],year:'1867',genre:'Economia política',description:'A investigação de Marx sobre a produção capitalista, o trabalho assalariado e a formação do valor.',read:'https://www.marxists.org/portugues/marx/1867/capital/livro1/',pdf:null,epub:null,excerpt:'O Livro I examina o processo de produção do capital, das mercadorias e da mais-valia. Esta edição pode ser lida online; a tradução portuguesa identifica direitos reservados, por isso não há downloads oferecidos aqui.'},
   {title:'A origem da família, da propriedade privada e do Estado',author:'Friedrich Engels',people:['engels'],year:'1884',genre:'Sociedade',description:'Engels investiga a formação histórica das instituições familiares, da propriedade e do Estado.',read:'https://www.marxists.org/portugues/marx/1884/origem/index.htm',pdf:null,epub:'https://www.marxists.org/portugues/marx/1884/origem/Origem_da_Familia_da_Propriedade_Privada_e_do_Estado.epub',excerpt:'A partir de estudos históricos e antropológicos de seu tempo, Engels relaciona transformações na família e na propriedade ao surgimento do Estado.'},
   {title:'Do socialismo utópico ao socialismo científico',author:'Friedrich Engels',people:['engels'],year:'1880',genre:'Filosofia',description:'Uma introdução às diferenças entre as primeiras correntes socialistas e o socialismo científico.',read:'https://www.marxists.org/portugues/marx/1880/socialismo/index.htm',pdf:null,epub:'https://www.gutenberg.org/ebooks/39257.epub.images',excerpt:'Engels apresenta o percurso das ideias socialistas e explica os conceitos de materialismo histórico e luta de classes.'},
   {title:'O Estado e a Revolução',author:'Vladimir Lênin',people:['outros'],year:'1917',genre:'Leninismo',description:'Uma discussão sobre Estado e revolução a partir da leitura que Lênin faz de Marx e Engels.',read:'https://www.marxists.org/portugues/lenin/1917/08/estadoerevolucao/index.htm',pdf:'https://www.marxists.org/portugues/lenin/1917/08/estado-e-a-revolucao.pdf',epub:null,excerpt:'Escrito em 1917, o livro examina a origem e o papel do Estado e discute as tarefas políticas da revolução. Leia também as críticas e o contexto histórico.'},
@@ -24,9 +25,10 @@ const formatAction = (url, label, title) => url ? `<a href="${url}" target="_bla
 function render(){
   const term = document.querySelector('#search').value.trim().toLocaleLowerCase('pt-BR');
   const shown = books.filter(b => (activeFilter==='todos'||(activeFilter==='criticas'?b.critical:activeFilter==='christian'?b.genre.toLocaleLowerCase('pt-BR').includes('crist'):b.people.includes(activeFilter))) && `${b.title} ${b.author} ${b.genre}`.toLocaleLowerCase('pt-BR').includes(term));
-  grid.innerHTML = shown.map((b,i)=>`<article class="book-card"><div class="book-top"><span class="genre">${escapeHtml(b.genre)} · ${b.year}</span><span class="price">R$ 0,00</span></div><h3>${escapeHtml(b.title)}</h3><span class="book-author">${escapeHtml(b.author)}</span><p>${escapeHtml(b.description)}</p><div class="book-actions">${formatAction(b.epub,'EPUB',b.title)}${formatAction(b.pdf,'PDF',b.title)}<button class="read-btn" data-book="${books.indexOf(b)}">Ler aqui ↗</button></div></article>`).join('') || '<p class="empty-state">Nenhuma leitura encontrada. Tente outra busca.</p>';
+  grid.innerHTML = shown.map(b=>`<article class="book-card"><div class="book-cover" data-genre="${escapeHtml(b.genre)}" role="img" aria-label="Capa ilustrativa de ${escapeHtml(b.title)}"><span class="cover-mark">MARGEM · CADERNOS</span><span class="cover-symbol" aria-hidden="true">${coverSymbol(b.genre)}</span><strong>${escapeHtml(b.title)}</strong><small>${escapeHtml(b.author)} · ${b.year}</small><span class="cover-rule"></span></div><div class="book-info"><div class="book-top"><span class="genre">${escapeHtml(b.genre)} · ${b.year}</span><span class="price">R$ 0,00</span></div><h3>${escapeHtml(b.title)}</h3><span class="book-author">${escapeHtml(b.author)}</span><p>${escapeHtml(b.description)}</p><div class="book-actions">${formatAction(b.epub,'EPUB',b.title)}${formatAction(b.pdf,'PDF',b.title)}<button class="read-btn" data-book="${books.indexOf(b)}">Ler aqui ↗</button></div></div></article>`).join('') || '<p class="empty-state">Nenhuma leitura encontrada. Tente outra busca.</p>';
   grid.querySelectorAll('.read-btn').forEach(btn=>btn.addEventListener('click',()=>openReader(books[Number(btn.dataset.book)])));
 }
+function coverSymbol(genre){return ({'Programa político':'✦','Economia política':'◉','História':'✺','Sociedade':'⌘','Filosofia':'◇','Leninismo':'☼','Revolução cubana':'★','Estratégia política':'✳','Trotskismo':'↗','Marxismo-leninismo':'✦','Maoismo':'☼','Crítica ao socialismo':'⇄','Crítica ao planejamento':'⇄','Socialismo cristão':'✝','Doutrina social cristã':'✝'})[genre]||'✧'}
 function openReader(book){
   document.querySelector('#reader-title').textContent=book.title;
   document.querySelector('#reader-author').textContent=`${book.author} · ${book.year}`;
@@ -51,31 +53,13 @@ const quizQuestions = [
 ];
 const routinePlans = {
   iniciante:{name:'Primeiros passos',tag:'Começando',intro:'Construa uma base com textos curtos e perguntas simples. A meta é criar o hábito, sem correr.',days:[
-    ['Manifesto do Partido Comunista','Leia a apresentação e o começo do capítulo I.','15 min · anote uma ideia que chamou atenção'],
-    ['Manifesto do Partido Comunista','Continue o capítulo I até a próxima pausa natural.','15 min · destaque uma palavra nova'],
-    ['Manifesto do Partido Comunista','Leia o capítulo II em pequenos trechos.','15 min · escreva uma pergunta'],
-    ['Pausa de revisão','Releia suas anotações dos últimos dias.','10 min · tente explicar uma ideia com suas palavras'],
-    ['Do socialismo utópico ao socialismo científico','Leia a introdução e a primeira parte.','15 min · procure uma diferença entre as correntes'],
-    ['Manifesto do Partido Comunista','Leia mais um trecho no seu ritmo.','15 min · conecte a leitura a um exemplo atual'],
-    ['Fechamento da semana','Volte ao trecho que mais marcou você.','10 min · registre o que ficou mais claro']
+    ['Leia a apresentação e o começo do texto.','15 min · anote uma ideia que chamou atenção'],['Continue até uma pausa natural.','15 min · destaque uma palavra nova'],['Leia um trecho curto e marque a tese principal.','15 min · escreva uma pergunta'],['Releia suas anotações dos últimos dias.','10 min · explique uma ideia com suas palavras'],['Leia a introdução ou o primeiro capítulo.','15 min · procure uma diferença entre as correntes'],['Avance mais um trecho no seu ritmo.','15 min · conecte a leitura a um exemplo atual'],['Volte ao trecho que mais marcou você.','10 min · registre o que ficou mais claro']
   ]},
   intermediario:{name:'Leitura em contexto',tag:'Em desenvolvimento',intro:'Você já reconhece conceitos centrais. Agora, conecte teoria, história e exemplos concretos.',days:[
-    ['Salário, preço e lucro','Leia as observações preliminares e a primeira seção.','20 min · diferencie salário e valor do trabalho'],
-    ['Salário, preço e lucro','Avance pelas seções sobre produção, salários e lucros.','20 min · resuma o argumento em três linhas'],
-    ['Manifesto do Partido Comunista','Leia os capítulos II e III com atenção aos argumentos.','20 min · anote uma tese e uma dúvida'],
-    ['Pausa de revisão','Compare suas anotações do Manifesto e de Salário, preço e lucro.','15 min · encontre uma conexão entre os textos'],
-    ['O 18 de Brumário de Luís Bonaparte','Leia a introdução e o primeiro capítulo.','20 min · identifique o contexto histórico'],
-    ['O 18 de Brumário de Luís Bonaparte','Continue a leitura e observe os grupos em disputa.','20 min · anote quem age e em quais condições'],
-    ['Fechamento da semana','Revise as notas e escolha um trecho para reler.','15 min · formule uma pergunta para a próxima semana']
+    ['Leia a abertura e identifique os conceitos centrais.','20 min · defina dois termos com suas palavras'],['Avance e resuma o argumento em três linhas.','20 min · relacione tese e exemplo'],['Leia com atenção aos argumentos e evidências.','20 min · anote uma tese e uma dúvida'],['Compare suas anotações de dois textos.','15 min · encontre uma conexão e uma diferença'],['Leia a introdução e situe o contexto histórico.','20 min · identifique o período e os atores'],['Continue e observe os grupos em disputa.','20 min · anote quem age e em quais condições'],['Revise as notas e escolha um trecho para reler.','15 min · formule uma pergunta para a próxima semana']
   ]},
   avancado:{name:'Estudo crítico',tag:'Leitor avançado',intro:'Você já domina noções básicas. A rotina propõe leitura atenta, comparação de argumentos e síntese.',days:[
-    ['Salário, preço e lucro','Releia as seções sobre valor, trabalho e mais-valia.','25 min · reconstrua o encadeamento do argumento'],
-    ['O 18 de Brumário de Luís Bonaparte','Leia um capítulo e observe as forças políticas descritas.','25 min · separe descrição histórica e interpretação'],
-    ['A Guerra Civil em França','Leia a introdução de Engels e o início do texto.','25 min · registre o contexto da Comuna'],
-    ['Pausa de revisão','Compare a análise política de Marx nos dois textos históricos.','20 min · escreva uma hipótese de leitura'],
-    ['A origem da família, da propriedade privada e do Estado','Leia o prefácio e um trecho do primeiro capítulo.','25 min · observe quais evidências Engels mobiliza'],
-    ['Manifesto do Partido Comunista','Releia um trecho e confronte com suas leituras anteriores.','25 min · identifique uma continuidade e uma diferença'],
-    ['Síntese da semana','Organize suas notas em uma síntese curta.','20 min · liste uma conclusão e duas perguntas abertas']
+    ['Releia as seções sobre conceitos e argumento.','25 min · reconstrua o encadeamento da tese'],['Leia um capítulo e observe as forças descritas.','25 min · separe descrição e interpretação'],['Leia um texto histórico e situe sua conjuntura.','25 min · registre o contexto'],['Compare duas análises sobre o mesmo tema.','20 min · escreva uma hipótese de leitura'],['Observe as evidências e os limites do texto.','25 min · anote uma questão de método'],['Confronte o texto com outra perspectiva.','25 min · identifique continuidade e diferença'],['Organize suas notas em uma síntese curta.','20 min · liste uma conclusão e duas perguntas']
   ]}
 };
 const routineRoot = document.querySelector('#routine-app');
@@ -120,9 +104,9 @@ function renderRoutine(){
   const plan=routinePlans[state.level];
   const start=new Date(`${state.started}T12:00:00`);const now=new Date();
   const dayCount=Math.max(0,Math.floor((new Date(`${todayKey(now)}T12:00:00`)-start)/86400000));
-  const dayIndex=dayCount%plan.days.length;const current=plan.days[dayIndex];
+  const dayIndex=dayCount%plan.days.length;const readingPool=books.filter(book=>!book.critical&&!book.genre.toLowerCase().includes('crist'));const book=readingPool[dayIndex%readingPool.length];const task=plan.days[dayIndex];const current=[book.title,task[0],`${task[1]} · ${book.author}`];
   const done=Array.isArray(state.completed)?state.completed:[];const today=todayKey();const completed=done.includes(today);
-  const week=plan.days.map((task,i)=>`<div class="plan-day"><span>DIA ${String(i+1).padStart(2,'0')}</span><div><strong>${task[0]}</strong><small>${task[1]} · ${task[2]}</small></div></div>`).join('');
+  const week=plan.days.map((item,i)=>{const suggested=readingPool[i%readingPool.length];return `<div class="plan-day"><span>DIA ${String(i+1).padStart(2,'0')}</span><div><strong>${suggested.title}</strong><small>${item[0]} · ${item[1]}</small></div></div>`}).join('');
   routineRoot.innerHTML=`<div class="routine-result"><div><span class="level-tag">${plan.tag}</span><h3>${plan.name}</h3><p>${plan.intro}</p><div class="plan-list">${week}</div><button class="routine-reset">Refazer o quiz ↻</button></div><aside class="goal-card"><span class="routine-kicker">SUA META DE HOJE · DIA ${dayIndex+1}</span><h4>${current[0]}</h4><p>${current[1]}</p><div class="goal-meta"><span>${current[2]}</span><span>GRÁTIS</span></div><button class="goal-button ${completed?'completed':''}" aria-pressed="${completed}">${completed?'Meta concluída ✓':'Marcar meta como concluída'}</button><div class="goal-streak"><span>DIAS CONCLUÍDOS EM SEQUÊNCIA</span><strong>${streakFor(done)} ${streakFor(done)===1?'DIA':'DIAS'}</strong></div></aside></div>`;
   routineRoot.querySelector('.routine-reset').addEventListener('click',()=>{routineAnswers=[];renderQuiz()});
   routineRoot.querySelector('.goal-button').addEventListener('click',()=>{
@@ -131,6 +115,36 @@ function renderRoutine(){
   });
 }
 renderRoutine();
+
+const politicalAxes=[
+  ['Economia','A economia deve ter forte planejamento público para reduzir desigualdades.'],['Bem-estar','Serviços essenciais devem ser garantidos universalmente pelo Estado.'],['Propriedade','Cooperativas e propriedade coletiva devem ter papel maior na economia.'],['Democracia','Decisões políticas importantes devem envolver participação cidadã direta.'],['Liberdades civis','Liberdades de expressão e associação devem ser protegidas mesmo em tempos de crise.'],['Autoridade','Manter a ordem social pode justificar limites maiores à contestação pública.'],['Tradição','Instituições e costumes tradicionais merecem ser preservados quando possível.'],['Mudança social','É melhor reformar gradualmente as instituições do que substituí-las rapidamente.'],['Internacionalismo','A cooperação entre países deve ter prioridade sobre a autonomia nacional.'],['Migração e fronteiras','A política deve priorizar fronteiras abertas e circulação de pessoas.'],['Ecologia','Proteger o ambiente deve ter prioridade mesmo quando isso reduz o crescimento econômico.'],['Tecnologia','A inovação tecnológica deve avançar com poucas restrições públicas.']
+];
+const politicalFamilies=[
+  {name:'Social-democracia',vectors:[1,1,.25,.3,.8,.2,.15,.8,.5,.4,.7,.1]},
+  {name:'Socialismo democrático',vectors:[1,1,1,.65,.8,.1,.05,.35,.7,.5,.8,.1]},
+  {name:'Socialismo libertário',vectors:[.6,.55,.9,1,1,0,0,.2,.75,.8,.75,.2]},
+  {name:'Liberalismo',vectors:[.1,.4,.05,.55,.95,.15,.35,.65,.6,.7,.4,.85]},
+  {name:'Conservadorismo',vectors:[.25,.3,.05,.25,.55,.75,.95,.7,.2,.15,.25,.3]},
+  {name:'Ecologia política',vectors:[.6,.65,.45,.65,.8,.15,.3,.7,.7,.55,1,.25]},
+  {name:'Comunismo de Estado',vectors:[.95,.9,.95,.1,.25,.95,.3,.15,.5,.25,.55,.15]}
+];
+const politicalRoot=document.querySelector('#political-quiz');
+let politicalAnswers=Array(politicalAxes.length).fill(null);
+let politicalStep=0;
+function renderPoliticalQuiz(showResult=false){
+  if(showResult){
+    const normalized=politicalAnswers.map(value=>value/4);
+    const matches=politicalFamilies.map(family=>({name:family.name,score:Math.round((1-Math.sqrt(family.vectors.reduce((sum,v,i)=>sum+(v-normalized[i])**2,0)/family.vectors.length))*100)})).sort((a,b)=>b.score-a.score);
+    politicalRoot.innerHTML=`<div class="political-result"><span class="level-tag">SEU MAPA · APROXIMAÇÃO</span><h3>Alguns pontos de contato</h3><p>Com base nessas respostas, estas tradições ficaram mais próximas das suas posições. O número mede semelhança aproximada com os vetores deste questionário.</p><div class="family-results">${matches.slice(0,4).map(item=>`<div class="family-result"><div><strong>${item.name}</strong><span>${item.score}%</span></div><div class="axis-track"><i style="width:${item.score}%"></i></div></div>`).join('')}</div><h4>Suas respostas por eixo</h4><div class="axis-results">${politicalAxes.map(([name],i)=>`<div class="axis-result"><span>${name}</span><div class="axis-track"><i style="width:${politicalAnswers[i]*25}%"></i></div><b>${['Discordo','Discordo em parte','Neutro','Concordo em parte','Concordo'][politicalAnswers[i]]}</b></div>`).join('')}</div><button class="political-restart">Refazer o mapa ↻</button></div>`;
+    politicalRoot.querySelector('.political-restart').addEventListener('click',()=>{politicalAnswers=Array(12).fill(null);politicalStep=0;renderPoliticalQuiz()});return;
+  }
+  const [axis,statement]=politicalAxes[politicalStep];
+  politicalRoot.innerHTML=`<div class="routine-kicker">EIXO ${String(politicalStep+1).padStart(2,'0')} · ${axis.toUpperCase()}</div><div class="quiz-progress"><span>${politicalStep+1} DE 12</span><div class="quiz-progress-bar"><span style="width:${(politicalStep+1)/12*100}%"></span></div></div><h3 class="quiz-question">${statement}</h3><div class="political-scale">${['Discordo','Discordo em parte','Neutro','Concordo em parte','Concordo'].map((label,i)=>`<button class="political-choice ${politicalAnswers[politicalStep]===i?'chosen':''}" data-value="${i}">${label}</button>`).join('')}</div><div class="quiz-controls"><button class="political-back" ${politicalStep===0?'disabled':''}>← Voltar</button><button class="political-next" ${politicalAnswers[politicalStep]===null?'disabled':''}>${politicalStep===11?'Ver resultado':'Próximo'} →</button></div>`;
+  politicalRoot.querySelectorAll('.political-choice').forEach(button=>button.addEventListener('click',()=>{politicalAnswers[politicalStep]=Number(button.dataset.value);renderPoliticalQuiz()}));
+  politicalRoot.querySelector('.political-back').addEventListener('click',()=>{if(politicalStep>0){politicalStep--;renderPoliticalQuiz()}});
+  politicalRoot.querySelector('.political-next').addEventListener('click',()=>{if(politicalAnswers[politicalStep]===null)return;if(politicalStep===11)renderPoliticalQuiz(true);else{politicalStep++;renderPoliticalQuiz()}});
+}
+renderPoliticalQuiz();
 
 const currents = {
   marxismo:{title:'Marxismo',subtitle:'Uma tradição de crítica social e análise histórica.',body:'Marxismo é o nome dado a um conjunto de ideias desenvolvidas a partir dos trabalhos de Karl Marx e Friedrich Engels e das tradições que os interpretaram. Entre seus temas estão as classes sociais, o trabalho, as formas de produção, o Estado e as mudanças históricas. Marxistas discordam sobre estratégia, democracia, economia e o significado dos próprios textos.',reading:'Manifesto do Partido Comunista',url:'https://www.marxists.org/portugues/marx/1848/ManifestoDoPartidoComunista/index.htm'},
